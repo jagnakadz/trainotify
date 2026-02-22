@@ -93,9 +93,9 @@ trainotify.notify(metrics={"epoch": epoch}, every=5)
 Instead of hardcoding credentials, set these before running your script:
 
 ```bash
-export NOTIFPY_EMAIL="you@gmail.com"
-export NOTIFPY_PASSWORD="your_app_password"
-export NOTIFPY_RECIPIENT="you@gmail.com"  # optional, defaults to sender
+export TRAINOTIFY_EMAIL="you@gmail.com"
+export TRAINOTIFY_PASSWORD="your_app_password"
+export TRAINOTIFY_RECIPIENT="you@gmail.com"  # optional, defaults to sender
 ```
 
 ## Custom Formatter
