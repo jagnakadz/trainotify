@@ -1,26 +1,26 @@
-# notifpy
+# trainotify
 
 Send training progress updates to your email from GPU clusters. Zero dependencies — stdlib only.
 
 ## Install
 
 ```bash
-pip install notifpy
+pip install trainotify
 ```
 
 ## Quickstart
 
 ```python
-import notifpy
+import trainotify
 
-notifpy.configure(
+trainotify.configure(
     sender_email="you@gmail.com",
     sender_password="your_gmail_app_password",
 )
 
 for epoch in range(100):
     loss = train()
-    notifpy.notify(
+    trainotify.notify(
         metrics={"epoch": epoch, "loss": loss, "accuracy": acc},
         every=10,   # email every 10 epochs
         total=100,  # optional, shown in subject line
@@ -41,13 +41,13 @@ Sends an email every N epochs, every N minutes, or both.
 
 ```python
 # Every 10 epochs
-notifpy.notify(metrics={"epoch": epoch, "loss": loss}, every=10)
+trainotify.notify(metrics={"epoch": epoch, "loss": loss}, every=10)
 
 # Every 15 minutes
-notifpy.notify(metrics={"epoch": epoch, "loss": loss}, every=None, every_minutes=15)
+trainotify.notify(metrics={"epoch": epoch, "loss": loss}, every=None, every_minutes=15)
 
 # Every 10 epochs OR every 15 minutes, whichever comes first
-notifpy.notify(metrics={"epoch": epoch, "loss": loss}, every=10, every_minutes=15)
+trainotify.notify(metrics={"epoch": epoch, "loss": loss}, every=10, every_minutes=15)
 ```
 
 Elapsed time is added to every email automatically.
@@ -58,7 +58,7 @@ Send whenever you want — raw message, no formatting, optional image attachment
 
 ```python
 # Plain message
-notifpy.send(
+trainotify.send(
     subject="Loss spike at epoch 47",
     message="Recall dropped to 0.43. Might be class imbalance.",
 )
@@ -68,7 +68,7 @@ import matplotlib.pyplot as plt
 plt.plot(losses)
 plt.savefig("loss_curve.png")
 
-notifpy.send(
+trainotify.send(
     subject="Loss curve",
     message="See attached.",
     image="loss_curve.png",
@@ -81,11 +81,11 @@ Call `reset()` between jobs to clear the counter and timers.
 
 ```python
 # Job 1
-notifpy.notify(metrics={"epoch": epoch}, every=10)
+trainotify.notify(metrics={"epoch": epoch}, every=10)
 
 # Job 2
-notifpy.reset()
-notifpy.notify(metrics={"epoch": epoch}, every=5)
+trainotify.reset()
+trainotify.notify(metrics={"epoch": epoch}, every=5)
 ```
 
 ## Environment Variables
@@ -106,5 +106,5 @@ def my_formatter(metrics: dict, call_count: int, total: int | None):
     body = "\n".join(f"{k}: {v}" for k, v in metrics.items())
     return subject, body
 
-notifpy.set_formatter(my_formatter)
+trainotify.set_formatter(my_formatter)
 ```

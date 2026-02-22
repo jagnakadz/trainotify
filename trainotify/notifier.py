@@ -38,13 +38,13 @@ def notify(
 
     Examples:
         # Every 10 epochs:
-        notifpy.notify(metrics={"epoch": epoch, "loss": loss}, every=10, total=100)
+        trainotify.notify(metrics={"epoch": epoch, "loss": loss}, every=10, total=100)
 
         # Every 15 minutes:
-        notifpy.notify(metrics={"epoch": epoch, "loss": loss}, every=None, every_minutes=15)
+        trainotify.notify(metrics={"epoch": epoch, "loss": loss}, every=None, every_minutes=15)
 
         # Every 10 epochs OR every 15 minutes, whichever comes first:
-        notifpy.notify(metrics={"epoch": epoch, "loss": loss}, every=10, every_minutes=15)
+        trainotify.notify(metrics={"epoch": epoch, "loss": loss}, every=10, every_minutes=15)
     """
     now = time.time()
 
@@ -75,17 +75,17 @@ def notify(
         _mailer.send(subject, body)
         _state["last_sent_time"] = now
         if not silent:
-            print(f"[notifpy] Email sent (notification #{count})")
+            print(f"[trainotify] Email sent (notification #{count})")
         return True
     except Exception as e:
         if not silent:
-            print(f"[notifpy] Failed to send email: {e}")
+            print(f"[trainotify] Failed to send email: {e}")
         return False
 
 
 def send(
     message: str,
-    subject: str = "[notifpy] Manual update",
+    subject: str = "[trainotify] Manual update",
     image: str | None = None,
     silent: bool = False,
 ) -> bool:
@@ -95,7 +95,7 @@ def send(
 
     Args:
         message: The email body exactly as you write it.
-        subject: Email subject line. Defaults to "[notifpy] Manual update".
+        subject: Email subject line. Defaults to "[trainotify] Manual update".
         image:   Optional path to an image file to attach (png, jpg, etc.).
         silent:  If True, suppress print output.
 
@@ -103,7 +103,7 @@ def send(
         True if the email was sent successfully.
 
     Example:
-        notifpy.send(
+        trainotify.send(
             subject="Confusion matrix — epoch 50",
             message="Class A recall dropped. Investigate class imbalance.",
             image="confusion_matrix.png",
@@ -112,11 +112,11 @@ def send(
     try:
         _mailer.send(subject, message, image_path=image)
         if not silent:
-            print(f"[notifpy] Email sent: {subject!r}")
+            print(f"[trainotify] Email sent: {subject!r}")
         return True
     except Exception as e:
         if not silent:
-            print(f"[notifpy] Failed to send email: {e}")
+            print(f"[trainotify] Failed to send email: {e}")
         return False
 
 

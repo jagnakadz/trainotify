@@ -1,17 +1,17 @@
 """
-notifpy — Training progress notifications via email.
+trainotify — Training progress notifications via email.
 
 Quickstart:
-    import notifpy
+    import trainotify
 
-    notifpy.configure(
+    trainotify.configure(
         sender_email="you@gmail.com",
         sender_password="your_app_password",
     )
 
     for epoch in range(100):
         loss = train()
-        notifpy.notify(
+        trainotify.notify(
             metrics={"epoch": epoch, "loss": loss},
             every=10,
             total=100,
