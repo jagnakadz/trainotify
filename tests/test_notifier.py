@@ -98,6 +98,59 @@ def test_notify_every_and_every_minutes_either_triggers(monkeypatch):
     assert len(sent) == 2
 
 
+def test_multiple_recipients(monkeypatch):
+    """configure() should accept a list of recipient emails."""
+    captured = []
+    def fake_send(sender, recipients, msg_str):
+        captured.append(recipients)
+
+    trainotify.configure(
+        sender_email="sender@gmail.com",
+        sender_password="password",
+        recipient_email=["a@gmail.com", "b@gmail.com"],
+    )
+    monkeypatch.setattr("smtplib.SMTP_SSL", lambda *a, **kw: type("S", (), {
+        "__enter__": lambda s, *a: s,
+        "__exit__": lambda s, *a: None,
+        "login": lambda s, *a: None,
+        "sendmail": lambda s, sender, recipients, msg: captured.append(recipients),
+    })())
+    from trainotify.mailer import send
+    send("subject", "body")
+    assert captured[0] == ["a@gmail.com", "b@gmail.com"]
+
+
+def test_notify_raises_on_every_zero():
+    with pytest.raises(ValueError, match="positive integer"):
+        trainotify.notify(metrics={"epoch": 0}, every=0)
+
+
+def test_session_sends_on_crash(monkeypatch):
+    """session() should email the traceback and re-raise the exception."""
+    sent = []
+    monkeypatch.setattr("trainotify.mailer.send", lambda s, b, image_path=None: sent.append((s, b)))
+
+    with pytest.raises(RuntimeError):
+        with trainotify.session(silent=True):
+            raise RuntimeError("loss exploded")
+
+    assert len(sent) == 1
+    assert "CRASHED" in sent[0][0]
+    assert "RuntimeError" in sent[0][1]
+    assert "loss exploded" in sent[0][1]
+
+
+def test_session_does_not_send_on_success(monkeypatch):
+    """session() should not send anything if training completes normally."""
+    sent = []
+    monkeypatch.setattr("trainotify.mailer.send", lambda s, b, image_path=None: sent.append(1))
+
+    with trainotify.session(silent=True):
+        pass
+
+    assert len(sent) == 0
+
+
 def test_configure_raises_without_credentials():
     trainotify.configure(sender_email=None, sender_password=None)
     with pytest.raises(RuntimeError, match="credentials not set"):

@@ -3,6 +3,9 @@ Core notify() and send() functions.
 """
 
 import time
+import threading
+import traceback
+import contextlib
 from . import formatter as _formatter_module
 from . import mailer as _mailer
 
@@ -13,6 +16,20 @@ _state: dict = {
     "start_time": None,
     "last_sent_time": None,
 }
+
+
+def _dispatch(subject: str, body: str, image_path: str | None, silent: bool, label: str) -> None:
+    """Send an email in a background thread so the training loop isn't blocked."""
+    def _run():
+        try:
+            _mailer.send(subject, body, image_path=image_path)
+            if not silent:
+                print(f"[trainotify] Email sent{label}")
+        except Exception as e:
+            if not silent:
+                print(f"[trainotify] Failed to send email: {e}")
+
+    threading.Thread(target=_run, daemon=True).start()
 
 
 def notify(
@@ -26,6 +43,8 @@ def notify(
     Call this inside your training loop. Sends an email based on epoch count,
     elapsed time, or both — whichever triggers first.
 
+    Emails are sent in a background thread so your training loop is never blocked.
+
     Args:
         metrics:       Dict of metric names to values, e.g. {"epoch": 5, "loss": 0.34}.
         every:         Send every N calls. Set to None to disable count-based sending.
@@ -34,7 +53,7 @@ def notify(
         silent:        If True, suppress print output.
 
     Returns:
-        True if an email was sent this call, False otherwise.
+        True if an email was dispatched this call, False otherwise.
 
     Examples:
         # Every 10 epochs:
@@ -46,6 +65,9 @@ def notify(
         # Every 10 epochs OR every 15 minutes, whichever comes first:
         trainotify.notify(metrics={"epoch": epoch, "loss": loss}, every=10, every_minutes=15)
     """
+    if every is not None and every <= 0:
+        raise ValueError("every must be a positive integer or None")
+
     now = time.time()
 
     if _state["start_time"] is None:
@@ -71,16 +93,10 @@ def notify(
 
     subject, body = _formatter_module._active_formatter(enriched, count, total)
 
-    try:
-        _mailer.send(subject, body)
-        _state["last_sent_time"] = now
-        if not silent:
-            print(f"[trainotify] Email sent (notification #{count})")
-        return True
-    except Exception as e:
-        if not silent:
-            print(f"[trainotify] Failed to send email: {e}")
-        return False
+    # Update last_sent_time before dispatching so rapid calls don't double-trigger
+    _state["last_sent_time"] = now
+    _dispatch(subject, body, image_path=None, silent=silent, label=f" (notification #{count})")
+    return True
 
 
 def send(
@@ -93,6 +109,8 @@ def send(
     Send a manual email — no formatting, no counters, just your message.
     Optionally attach an image (e.g. a saved matplotlib plot).
 
+    Emails are sent in a background thread so your training loop is never blocked.
+
     Args:
         message: The email body exactly as you write it.
         subject: Email subject line. Defaults to "[trainotify] Manual update".
@@ -100,7 +118,7 @@ def send(
         silent:  If True, suppress print output.
 
     Returns:
-        True if the email was sent successfully.
+        True if the email was dispatched successfully.
 
     Example:
         trainotify.send(
@@ -109,15 +127,36 @@ def send(
             image="confusion_matrix.png",
         )
     """
+    _dispatch(subject, message, image_path=image, silent=silent, label=f": {subject!r}")
+    return True
+
+
+@contextlib.contextmanager
+def session(silent: bool = False):
+    """
+    Context manager that sends an email if your training crashes.
+
+    Catches any exception, emails you the error and full traceback,
+    then re-raises so the script still fails as normal.
+
+    Example:
+        with trainotify.session():
+            for epoch in range(100):
+                loss = train()
+                trainotify.notify(metrics={"epoch": epoch, "loss": loss}, every=10)
+    """
     try:
-        _mailer.send(subject, message, image_path=image)
-        if not silent:
-            print(f"[trainotify] Email sent: {subject!r}")
-        return True
+        yield
     except Exception as e:
-        if not silent:
-            print(f"[trainotify] Failed to send email: {e}")
-        return False
+        body = f"Exception: {type(e).__name__}: {e}\n\n{traceback.format_exc()}"
+        _dispatch(
+            subject="[trainotify] Training CRASHED",
+            body=body,
+            image_path=None,
+            silent=silent,
+            label=" (crash report)",
+        )
+        raise
 
 
 def reset() -> None:

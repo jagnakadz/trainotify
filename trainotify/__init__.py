@@ -18,9 +18,9 @@ Quickstart:
         )
 """
 
-from .notifier import notify, reset, send
+from .notifier import notify, reset, send, session
 from .mailer import configure
 from .formatter import set_formatter
 
-__all__ = ["configure", "notify", "reset", "send", "set_formatter"]
+__all__ = ["configure", "notify", "reset", "send", "session", "set_formatter"]
 __version__ = "0.1.0"
