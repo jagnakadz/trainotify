@@ -10,7 +10,7 @@ To write a custom formatter, define a function with this signature:
 
 Then register it:
 
-    from notifpy import set_formatter
+    from trainotify import set_formatter
     set_formatter(my_formatter)
 """
 
@@ -22,7 +22,7 @@ def plain_text(metrics: dict, call_count: int, total: int | None) -> tuple[str, 
     """Default plain-text formatter."""
     epoch = metrics.get("epoch", call_count)
     total_str = f"/{total}" if total is not None else ""
-    subject = f"[notifpy] Training update — epoch {epoch}{total_str}"
+    subject = f"[trainotify] Training update — epoch {epoch}{total_str}"
 
     lines = [
         "Training Update",
@@ -41,7 +41,7 @@ def plain_text(metrics: dict, call_count: int, total: int | None) -> tuple[str, 
         else:
             lines.append(f"  {key:<20} {value}")
 
-    lines += ["", "=" * 40, "Sent by notifpy"]
+    lines += ["", "=" * 40, "Sent by trainotify"]
     body = "\n".join(lines)
     return subject, body
 
