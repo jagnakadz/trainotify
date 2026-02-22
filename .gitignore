@@ -1,0 +1,18 @@
+# test scripts with credentials
+test_resl.py
+test_real.py
+
+# python
+__pycache__/
+*.pyc
+*.egg-info/
+
+# pytest
+.pytest_cache/
+
+# env files
+.env
+
+# build artifacts
+dist/
+build/

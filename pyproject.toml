@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "notifpy"
+version = "0.1.0"
+description = "Send training progress updates to your email from GPU clusters."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []  # zero external dependencies — stdlib only
+
+[project.urls]
+Homepage = "https://github.com/yourusername/notifpy"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["notifpy*"]
